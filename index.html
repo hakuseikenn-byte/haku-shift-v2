@@ -387,8 +387,14 @@ async function loadMonth(y,m){
 }
 
 // 週合計時数（日曜始まり）
+// 表示中の週（今日＋wOff週）のデータが入っている月のキー（木曜基準）
+function weekKey(){
+  const t=new Date();const th=new Date(t);th.setDate(t.getDate()-wkDiff(t)+wOff*7+3);
+  return{y:th.getFullYear(),m:th.getMonth(),k:th.getFullYear()+'-'+th.getMonth()};
+}
 function getWeeklyH(staffId){
-  const k=calY+'-'+calM,sm=SC[k]||{},em=EC[k]||{};
+  const wk=weekKey();
+  const k=SC[wk.k]?wk.k:(calY+'-'+calM),sm=SC[k]||{},em=EC[k]||{};
   const today=new Date();
   const diffToMon=wkDiff(today);
   const ws=new Date(today);ws.setDate(today.getDate()-diffToMon+wOff*7);ws.setHours(0,0,0,0);
@@ -529,6 +535,8 @@ async function renderCal(){
     calY=th.getFullYear();calM=th.getMonth();
   }
   await loadMonth(calY,calM);
+  // 月表示で別の月を見ていても「今週」の時間を正しく出すため、今週の月も読み込む
+  {const wk=weekKey();if(wk.k!==calY+'-'+calM)await loadMonth(wk.y,wk.m);}
   const k=calY+'-'+calM,sm=SC[k]||{},em=EC[k]||{};
   let html='';
 
